@@ -7,31 +7,38 @@ enum CaptureNotice {
     private static var hideTask: Task<Void, Never>?
 
     static func show(_ message: String, symbol: String = "sparkles") {
-        show(message, symbol: symbol, successScreen: nil)
+        show(message, symbol: symbol, captureScreen: nil)
     }
 
     static func showTextCopied(on screen: NSScreen) {
-        show("Text copied to clipboard", symbol: "checkmark.circle.fill", successScreen: screen)
+        show("Text copied to clipboard", symbol: "checkmark.circle.fill", captureScreen: screen, success: true)
     }
 
-    private static func show(_ message: String, symbol: String, successScreen: NSScreen?) {
+    static func showOCR(_ message: String, symbol: String = "text.viewfinder", on screen: NSScreen,
+                        inProgress: Bool = false) {
+        show(message, symbol: symbol, captureScreen: screen, inProgress: inProgress)
+    }
+
+    private static func show(_ message: String, symbol: String, captureScreen: NSScreen?,
+                             success: Bool = false, inProgress: Bool = false) {
         let panel = self.panel ?? NoticePanel()
         self.panel = panel
-        let isSuccess = successScreen != nil
-        panel.setSuccessStyle(isSuccess)
+        panel.setSuccessStyle(success)
         panel.label.stringValue = message
         panel.icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
-        let size = NSSize(width: min(panel.label.intrinsicContentSize.width + (isSuccess ? 60 : 52), 460),
-                          height: isSuccess ? 52 : 34)
-        let screen = successScreen ?? NSScreen.screens.first ?? ScreenGeometry.screenUnderMouse
+        let size = NSSize(width: min(panel.label.intrinsicContentSize.width + (success ? 60 : 52), 460),
+                          height: captureScreen == nil ? 34 : 52)
+        let screen = captureScreen ?? NSScreen.screens.first ?? ScreenGeometry.screenUnderMouse
         let visible = screen.visibleFrame
-        let origin = isSuccess
-            ? NSPoint(x: visible.midX - size.width / 2, y: max(screen.frame.minY + 60, visible.minY + 12))
-            : NSPoint(x: visible.maxX - size.width - 12, y: visible.maxY - size.height - 8)
+        let origin = captureScreen == nil
+            ? NSPoint(x: visible.maxX - size.width - 12, y: visible.maxY - size.height - 8)
+            : NSPoint(x: visible.midX - size.width / 2, y: max(screen.frame.minY + 60, visible.minY + 12))
         panel.setFrame(NSRect(origin: origin, size: size), display: true)
         panel.alphaValue = 1
         panel.orderFrontRegardless()
         hideTask?.cancel()
+        hideTask = nil
+        guard !inProgress else { return }
         hideTask = Task {
             try? await Task.sleep(for: .seconds(2.5))
             guard !Task.isCancelled else { return }

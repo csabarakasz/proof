@@ -179,6 +179,11 @@ private final class OverlayWindow: NSPanel, CaptureChrome {
 
 // MARK: - View
 
+private final class ToolbarHostingView: NSHostingView<OverlayToolbar> {
+    // The overlay deliberately leaves the app being captured active.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+}
+
 private final class OverlayView: NSView {
     // Strong on purpose: AppKit can deliver a last mouse event after the overlay finishes, and an
     // unowned reference would crash there. finish() drops the windows, which ends the cycle.
@@ -217,7 +222,7 @@ private final class OverlayView: NSView {
     override func cursorUpdate(with event: NSEvent) { NSCursor.crosshair.set() }
 
     func installToolbar() {
-        let host = NSHostingView(rootView: OverlayToolbar(overlay: overlay))
+        let host = ToolbarHostingView(rootView: OverlayToolbar(overlay: overlay))
         host.translatesAutoresizingMaskIntoConstraints = false
         addSubview(host)
         NSLayoutConstraint.activate([

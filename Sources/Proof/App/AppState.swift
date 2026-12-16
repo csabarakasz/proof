@@ -340,22 +340,26 @@ final class AppState {
 
     private func captureText(in rect: CGRect, frozen overlay: SelectionOverlay?) async {
         let screen = ScreenGeometry.screenUnderMouse
+        let started = ContinuousClock.now
+        CaptureNotice.showOCR("Recognizing text…", on: screen, inProgress: true)
         do {
             let image = try await areaImage(in: rect, frozen: overlay)
+            let captured = ContinuousClock.now
             let text = try await TextRecognition.recognize(image, preferredLanguage: prefs.textRecognitionLanguage)
+            Log.note("OCR finished: capture \(started.duration(to: captured)), recognition \(captured.duration(to: .now))")
             guard !text.isEmpty else {
-                CaptureNotice.show("No text found", symbol: "text.viewfinder")
+                CaptureNotice.showOCR("No text found", on: screen)
                 return
             }
             NSPasteboard.general.clearContents()
             if NSPasteboard.general.setString(text, forType: .string) {
                 CaptureNotice.showTextCopied(on: screen)
             } else {
-                CaptureNotice.show("Couldn’t copy text", symbol: "exclamationmark.triangle")
+                CaptureNotice.showOCR("Couldn’t copy text", symbol: "exclamationmark.triangle", on: screen)
             }
         } catch {
             Log.note("text capture failed: \(error.localizedDescription)")
-            CaptureNotice.show("Couldn’t capture text", symbol: "exclamationmark.triangle")
+            CaptureNotice.showOCR("Couldn’t capture text", symbol: "exclamationmark.triangle", on: screen)
         }
     }
 
