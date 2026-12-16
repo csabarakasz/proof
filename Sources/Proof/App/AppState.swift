@@ -339,6 +339,7 @@ final class AppState {
     }
 
     private func captureText(in rect: CGRect, frozen overlay: SelectionOverlay?) async {
+        let screen = ScreenGeometry.screenUnderMouse
         do {
             let image = try await areaImage(in: rect, frozen: overlay)
             let text = try await TextRecognition.recognize(image, preferredLanguage: prefs.textRecognitionLanguage)
@@ -348,7 +349,7 @@ final class AppState {
             }
             NSPasteboard.general.clearContents()
             if NSPasteboard.general.setString(text, forType: .string) {
-                CaptureNotice.show("Text copied to clipboard", symbol: "checkmark")
+                CaptureNotice.showTextCopied(on: screen)
             } else {
                 CaptureNotice.show("Couldn’t copy text", symbol: "exclamationmark.triangle")
             }

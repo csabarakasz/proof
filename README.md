@@ -23,8 +23,8 @@ capture on your Mac unless you decide to share it.
   as last time. A crosshair and magnifier help you land on the right pixel.
 - **All-In-One** (⇧⌘5) keeps the selection adjustable, with handles and a toolbar to switch modes
   or start the self-timer.
-- **Capture Text** copies text from a selected area with on-device Apple Vision. Use the
-  All-In-One toolbar or assign Capture Text its own shortcut in Settings → Shortcuts.
+- **OCR** copies text from a selected area with on-device Apple Vision. Use the
+  All-In-One toolbar or assign OCR its own shortcut in Settings → Shortcuts.
   Settings → Screenshots lets Vision detect the language or use a language you choose.
 - **Scrolling capture** turns a long page into one image: drag over the part that scrolls, press
   Start, scroll slowly down or to the right, then Done. Or press Auto-scroll and Proof scrolls down

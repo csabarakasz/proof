@@ -103,7 +103,7 @@ enum HotKeyAction: String, CaseIterable, Identifiable {
         switch self {
         case .allInOne: return "All-In-One"
         case .captureArea: return "Capture Area"
-        case .captureText: return "Capture Text"
+        case .captureText: return "OCR"
         case .capturePreviousArea: return "Capture Previous Area"
         case .captureFullscreen: return "Capture Fullscreen"
         case .captureWindow: return "Capture Window"

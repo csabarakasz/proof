@@ -286,7 +286,7 @@ private struct CaptureSettings: View {
                     Text("10 seconds").tag(10)
                 }
             }
-            Section("Capture Text") {
+            Section("OCR") {
                 Picker("Recognition language", selection: recognitionLanguage) {
                     Text("Automatic").tag(String?.none)
                     ForEach(recognitionLanguages.sorted {
@@ -295,7 +295,7 @@ private struct CaptureSettings: View {
                         Text(languageName(language)).tag(Optional(language))
                     }
                 }
-                Text("Choose Capture Text in All-In-One or assign a shortcut in Shortcuts.")
+                Text("Choose OCR in All-In-One or assign a shortcut in Shortcuts.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {

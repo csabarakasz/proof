@@ -583,7 +583,7 @@ private struct OverlayToolbar: View {
             button("Record", "record.circle") {
                 if let selection = overlay.selection, selection.width >= 2 { overlay.finish(.recordArea(selection.integral)) }
             }
-            button("Capture Text", "text.viewfinder") { overlay.confirmTextSelection() }
+            button("OCR", "text.viewfinder") { overlay.confirmTextSelection() }
                 .disabled(!overlay.canCaptureText)
                 .opacity(overlay.canCaptureText ? 1 : 0.5)
                 .help("Copy text from the selected area")
