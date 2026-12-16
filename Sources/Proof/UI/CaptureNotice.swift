@@ -1,16 +1,16 @@
 import AppKit
 
-/// A small note under the menu bar for a couple of seconds whenever an agent uses Proof, so
-/// nothing happens on screen unseen. Left out of captures.
+/// A brief status message under the menu bar, excluded from captures.
 @MainActor
-enum AgentNotice {
+enum CaptureNotice {
     private static var panel: NoticePanel?
     private static var hideTask: Task<Void, Never>?
 
-    static func show(_ message: String) {
+    static func show(_ message: String, symbol: String = "sparkles") {
         let panel = self.panel ?? NoticePanel()
         self.panel = panel
         panel.label.stringValue = message
+        panel.icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
         let size = NSSize(width: min(panel.label.intrinsicContentSize.width + 52, 460), height: 34)
         let screen = NSScreen.screens.first ?? ScreenGeometry.screenUnderMouse
         let visible = screen.visibleFrame
@@ -34,6 +34,7 @@ enum AgentNotice {
 
 private final class NoticePanel: NSPanel, CaptureChrome {
     let label = NSTextField(labelWithString: "")
+    let icon = NSImageView()
 
     init() {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -52,7 +53,7 @@ private final class NoticePanel: NSPanel, CaptureChrome {
         box.wantsLayer = true
         box.layer?.cornerRadius = 10
         box.layer?.masksToBounds = true
-        let icon = NSImageView(image: NSImage(systemSymbolName: "sparkles", accessibilityDescription: nil) ?? NSImage())
+        icon.symbolConfiguration = .init(pointSize: 13, weight: .regular)
         icon.contentTintColor = .controlAccentColor
         label.font = .systemFont(ofSize: 13, weight: .medium)
         label.lineBreakMode = .byTruncatingTail
